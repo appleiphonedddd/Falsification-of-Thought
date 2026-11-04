@@ -4,7 +4,7 @@ FoT on top of a retrieval strategy: the "FoT" rows of Table 4.6.
 FoT is the repository's driver (:class:`baseline.FoT.FoT`, Algorithm 4) with the
 retrieval strategy as its base reasoner:
 
-  * Solve  — the strategy itself (No Retrieval / Single-round / IRCoT / DRAGIN),
+  * Solve  — the strategy itself (No Retrieval / Single-round / IRCoT),
              so the initial candidate is exactly the "CoT" row's answer.
   * Falsify — metamorphic regime with the QA catalogue (:mod:`RAG.reasoning.
              relations`). Every variant is solved by the *same strategy*, from

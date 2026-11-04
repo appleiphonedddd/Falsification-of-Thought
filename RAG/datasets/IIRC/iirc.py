@@ -43,8 +43,6 @@ class IIRC(BaseDataLoader):
     metric = "em_f1"
     default_split = "validation"
     generate_max_length = 128
-    dragin_threshold = 1.25
-    dragin_top_n = 25
     instruction = ""
     exemplars = [
         ("What is the age difference between the kicker and the quarterback for the Chargers?",

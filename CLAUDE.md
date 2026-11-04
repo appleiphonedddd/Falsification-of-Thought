@@ -96,7 +96,7 @@ Prompt-based-Reasoning/
 │   ├── eval.py              # Entry point (separate from main.py; see "RAG Experiments")
 │   ├── metrics.py           # EM / F1 (official HotpotQA normalisation), yes/no accuracy
 │   ├── base/                # Data-loader & strategy ABCs, generators (Ollama/HF), BM25 retriever
-│   ├── baseline/            # NoRetrieval, SingleRound, IRCoT, DRAGIN
+│   ├── baseline/            # NoRetrieval, SingleRound, IRCoT
 │   ├── reasoning/           # cot.py, fot.py (RAGFoT), relations.py (QA relation catalogue)
 │   ├── datasets/            # HotpotQA, MuSiQue, 2WikiMQA, IIRC, StrategyQA loaders + exemplars
 │   ├── data/                # Corpora and BM25 indexes (gitignored, built on first use)
@@ -351,17 +351,17 @@ working directory itself, because `RAG/datasets` would otherwise shadow the HF `
 
 ```bash
 python RAG/eval.py --dataset hotpotqa --retrieval ircot --reasoning fot --model qwen2.5:32b
-python RAG/eval.py --backend hf --model Qwen/Qwen2.5-7B-Instruct --dataset 2wikimqa --retrieval dragin
-./eval/eval_rag.sh            # full sweep (30 Ollama runs); DRAGIN lines are commented out (need --backend hf)
+python RAG/eval.py --backend hf --model Qwen/Qwen2.5-7B-Instruct --dataset 2wikimqa --retrieval ircot
+./eval/eval_rag.sh            # full sweep (30 Ollama runs)
 ```
 
 | Flag | Values | Notes |
 |------|--------|-------|
-| `--retrieval` | `none \| single \| ircot \| dragin` | No Retrieval, Single-round, IRCoT (Trivedi'23), DRAGIN (Su'24) |
+| `--retrieval` | `none \| single \| ircot` | No Retrieval, Single-round, IRCoT (Trivedi'23) |
 | `--reasoning` | `cot \| fot` | FoT = `RAGFoT`: Solve is the retrieval strategy itself |
 | `--dataset` | `hotpotqa \| musique \| 2wikimqa \| iirc \| strategyqa` | EM/F1; StrategyQA reports accuracy |
-| `--backend` | `ollama \| hf` | **DRAGIN requires `hf`** (token entropies + attention) |
-| `--corpus` | `wiki \| dataset` | DPR Wikipedia 21M passages (DRAGIN) or per-dataset contexts (IRCoT App. A) |
+| `--backend` | `ollama \| hf` | Ollama server or a local Hugging Face checkpoint |
+| `--corpus` | `wiki \| dataset` | DPR Wikipedia 21M passages or per-dataset contexts (IRCoT App. A) |
 | `--num_samples` | `1000` | Front of the split, as DRAGIN samples it; `-1` = all |
 | `--prompt_format` | `chat \| raw` | `chat` (default): exemplars as turns + prefilled partial CoT; `raw`: DRAGIN's flat template |
 

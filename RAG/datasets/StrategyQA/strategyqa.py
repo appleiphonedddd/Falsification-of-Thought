@@ -25,8 +25,6 @@ class StrategyQA(BaseDataLoader):
     metric = "accuracy"
     default_split = "train"
     generate_max_length = 100
-    dragin_threshold = 1.0
-    dragin_top_n = 25
     instruction = "Following the examples above, answer the question by reasoning step-by-step."
     exemplars = [
         ("Do hamsters provide food for any animals?",

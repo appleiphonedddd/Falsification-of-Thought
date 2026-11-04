@@ -22,8 +22,6 @@ class HotpotQA(BaseDataLoader):
     metric = "em_f1"
     default_split = "validation"
     generate_max_length = 100
-    dragin_threshold = 1.2
-    dragin_top_n = 35
     instruction = "Answer the following question by reasoning step-by-step, following the example above."
     exemplars = [
         ("Jeremy Theobald and Christopher Nolan share what profession?",

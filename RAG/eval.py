@@ -7,7 +7,7 @@ reasoning mode, on one LLM.
     python RAG/eval.py --dataset hotpotqa --retrieval ircot --reasoning fot \
         --model qwen2.5:32b
 
-Retrieval: none | single | ircot | dragin      Reasoning: cot | fot
+Retrieval: none | single | ircot      Reasoning: cot | fot
 Datasets:  hotpotqa | musique | 2wikimqa | iirc | strategyqa
 Metrics:   EM / F1, except StrategyQA (accuracy)
 
@@ -18,9 +18,7 @@ Every run writes, under ``RAG/results/``:
   it goes; pass it back with ``--resume`` to continue an interrupted run;
 - ``... .json`` — the summary (metrics, cost per question, all hyperparameters).
 
-DRAGIN needs token entropies and attention, so it runs only with ``--backend hf``
-(a local Hugging Face checkpoint). For a fair table, run every row of a model
-with the same backend.
+For a fair table, run every row of a model with the same backend.
 """
 
 from __future__ import annotations
@@ -68,14 +66,6 @@ class Evaluator:
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
         self.loader = get_loader(args.dataset)(split=args.split)
-        self.validate()
-
-    def validate(self) -> None:
-        a = self.args
-        if a.retrieval == "dragin" and a.backend != "hf":
-            raise ValueError("DRAGIN reads token entropies and self-attention, which only a "
-                             "local Hugging Face model exposes: use --backend hf "
-                             "--model <hf-checkpoint>")
 
     def build_reasoner(self, generator, retriever, usage: Usage):
         a = self.args
@@ -233,10 +223,10 @@ def general_args(parser: argparse.ArgumentParser) -> None:
                              "checkpoint (--backend hf)")
     parser.add_argument("--backend", default="ollama", choices=["ollama", "hf"],
                         help="ollama: served model, raw completion API. hf: local "
-                             "transformers model (required by DRAGIN)")
+                             "transformers model")
     parser.add_argument("--dataset", default="hotpotqa", choices=list(DATASET_REGISTRY))
     parser.add_argument("--retrieval", default="single", choices=list(RETRIEVAL_REGISTRY),
-                        help="none | single | ircot | dragin")
+                        help="none | single | ircot")
     parser.add_argument("--reasoning", default="cot", choices=["cot", "fot"])
     parser.add_argument("--split", default=None,
                         help="Labelled split (default: validation; train for StrategyQA, "
@@ -282,16 +272,6 @@ def ircot_args(parser: argparse.ArgumentParser) -> None:
                         "none: read the answer off the retrieval CoT (App. F ablation)")
 
 
-def dragin_args(parser: argparse.ArgumentParser) -> None:
-    g = parser.add_argument_group("DRAGIN")
-    g.add_argument("--dragin_threshold", type=float, default=None,
-                   help="RIND threshold θ (default: DRAGIN Table 9, Llama2-13b-chat column)")
-    g.add_argument("--dragin_top_n", type=int, default=None,
-                   help="Tokens QFS keeps for the query (default: Table 9)")
-    g.add_argument("--dragin_max_rounds", type=int, default=10,
-                   help="Safety cap on generate/retrieve rounds per question")
-
-
 def fot_args(parser: argparse.ArgumentParser) -> None:
     g = parser.add_argument_group("FoT")
     g.add_argument("--fot_budget", type=int, default=3,
@@ -323,7 +303,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     general_args(parser)
     ircot_args(parser)
-    dragin_args(parser)
     fot_args(parser)
     return parser
 

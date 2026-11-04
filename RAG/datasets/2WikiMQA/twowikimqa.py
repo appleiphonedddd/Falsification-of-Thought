@@ -15,8 +15,6 @@ class TwoWikiMQA(BaseDataLoader):
     metric = "em_f1"
     default_split = "validation"
     generate_max_length = 64
-    dragin_threshold = 0.6
-    dragin_top_n = 25
     instruction = ""
     exemplars = [
         ("When did the director of film Hypocrite (Film) die?",

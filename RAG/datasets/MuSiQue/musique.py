@@ -14,8 +14,6 @@ class MuSiQue(BaseDataLoader):
     metric = "em_f1"
     default_split = "validation"
     generate_max_length = 128
-    dragin_threshold = 1.2
-    dragin_top_n = 35
     instruction = "Answer the following question by reasoning step-by-step, following the example above."
     exemplars = [
         ("When did the first large winter carnival take place in the city where CIMI-FM is licensed to "

@@ -80,9 +80,7 @@ class BaseDataLoader(ABC):
         metric: "em_f1" or "accuracy".
         default_split: the labelled split evaluated by default.
         generate_max_length: DRAGIN Table 9 "generate length" (new tokens per
-            generation, and the cap on a DRAGIN answer).
-        dragin_threshold: DRAGIN Table 9 theta (Llama2-13b-chat column).
-        dragin_top_n: DRAGIN Table 9 "top n tokens" kept by QFS.
+            generation).
         exemplars: (question, CoT ending in "So the answer is X.") pairs.
         instruction: the line placed right before the test question (App. F);
             empty where the paper's template has none.
@@ -92,8 +90,6 @@ class BaseDataLoader(ABC):
     metric: str = "em_f1"
     default_split: str = "validation"
     generate_max_length: int = 100
-    dragin_threshold: float = 1.2
-    dragin_top_n: int = 35
     exemplars: List[Tuple[str, str]] = []
     instruction: str = ""
 

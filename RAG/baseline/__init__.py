@@ -5,7 +5,6 @@ Retrieval strategies for Table 4.6.
 pattern as ``BASELINE_REGISTRY`` in ``main.py``.
 """
 
-from RAG.baseline.DRAGIN.dragin import DRAGIN
 from RAG.baseline.IRCoT.ircot import IRCoT
 from RAG.baseline.NoRetrieval.no_retrieval import NoRetrieval
 from RAG.baseline.SingleRound.single_round import SingleRound
@@ -19,11 +18,6 @@ RETRIEVAL_REGISTRY = {
         max_paragraphs=a.ircot_max_paragraphs,
         reader=a.ircot_reader,
     )),
-    "dragin": (DRAGIN, lambda a: dict(
-        threshold=a.dragin_threshold,
-        top_n=a.dragin_top_n,
-        max_rounds=a.dragin_max_rounds,
-    )),
 }
 
-__all__ = ["RETRIEVAL_REGISTRY", "NoRetrieval", "SingleRound", "IRCoT", "DRAGIN"]
+__all__ = ["RETRIEVAL_REGISTRY", "NoRetrieval", "SingleRound", "IRCoT"]
