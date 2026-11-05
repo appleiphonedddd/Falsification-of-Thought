@@ -9,7 +9,7 @@
 
 **_Does the way you prompt an LLM fundamentally change how well it reasons?_**
 
-A unified framework for benchmarking **6 prompting strategies** across **5+ LLM providers** and **5 reasoning benchmarks** — reproducible, extensible, and research-ready.
+A unified framework for benchmarking **7 prompting strategies** across **5+ LLM providers** and **5 reasoning benchmarks** — reproducible, extensible, and research-ready.
 
 </div>
 
@@ -33,7 +33,7 @@ The gap widens on harder tasks — multi-step math, logical deduction, creative 
 | Requirement | Minimum Spec |
 |---|---|
 | OS | Ubuntu 24.04.04 LTS |
-| GPU | NVIDIA A40 (CUDA 13.x) |
+| GPU | NVIDIA A40 * 2 (CUDA 13.x) |
 | Python | 3.11 via Conda |
 | Docker | Required for local Ollama inference |
 
@@ -49,6 +49,7 @@ The gap widens on harder tasks — multi-step math, logical deduction, creative 
 | 4 | **Graph-of-Thought (GoT)** | Non-linear thought graphs with merging | [Besta et al., AAAI 2024](https://ojs.aaai.org/index.php/AAAI/article/view/29720) |
 | 5 | **Buffer-of-Thought (BoT)** | Retrieve & reuse thought templates | [Yang et al., NeurIPS 2024](https://openreview.net/pdf?id=ANO1i9JPtb) |
 | 6 | **Reversal-of-Thought (RoT)** | Preference-guided reverse reasoning warm-up | [Yuan et al., ACL 2025](https://aclanthology.org/2025.acl-long.955.pdf) |
+| 7 | **Falsification-of-Thought (FoT)** | Solve → Falsify → Repair: the model is refuted by its own outputs (an executable checker or an orbit of metamorphic variants), never by self-assessment | **Ours** |
 
 ---
 
@@ -93,47 +94,41 @@ python main.py --model gpt:gpt-4o-mini --baseline zerocot --benchmark mgsm
 
 ---
 
-## 📐 Full Usage
+## 🧪 Reproduce the Experiments
+
+Every experiment is scripted under [`eval/`](eval/). Each script `cd`s to the repo root by itself and runs one prompting strategy across the benchmark suite, so you only need to run it:
+
+```bash
+./eval/eval_standard.sh
+```
+
+| Script | What it runs |
+|---|---|
+| [`eval/eval_standard.sh`](eval/eval_standard.sh) | Standard prompting |
+| [`eval/eval_cot.sh`](eval/eval_cot.sh) | Zero-Shot CoT |
+| [`eval/eval_tot.sh`](eval/eval_tot.sh) | Tree-of-Thought |
+| [`eval/eval_got.sh`](eval/eval_got.sh) | Graph-of-Thought |
+| [`eval/eval_bot.sh`](eval/eval_bot.sh) | Buffer-of-Thought |
+| [`eval/eval_rot.sh`](eval/eval_rot.sh) | Reversal-of-Thought |
+| [`eval/eval_fot.sh`](eval/eval_fot.sh) | Falsification-of-Thought |
+| [`eval/eval_ablation_Witness_History.sh`](eval/eval_ablation_Witness_History.sh) | FoT ablation: Repair without witness history |
+| [`eval/eval_ablation_Majority_Orbit.sh`](eval/eval_ablation_Majority_Orbit.sh) | FoT ablation: orbit-majority rule |
+| [`eval/eval_rag.sh`](eval/eval_rag.sh) | Knowledge-intensive QA: retrieval strategy × CoT/FoT (`RAG/eval.py`) |
+
+Results land in `results/` (`RAG/results/` for the RAG sweep). To change the model or a hyperparameter, edit the corresponding line in the script.
+
+<details>
+<summary><strong>Running a single configuration by hand</strong></summary>
 
 ```bash
 python main.py \
-  --model     <model>     \   # e.g. qwen2.5:3b, gpt:gpt-4o
-  --baseline  <baseline>  \   # standard | zerocot | rot | tot | bot | got
-  --benchmark <benchmark> \   # gameof24 | mgsm | bigbenchhard | sonnetwriting | programmingpuzzles
-  [--num_runs N]              # number of problems to evaluate (default: all)
+  --model     <model>     \   # e.g. qwen2.5:32b, gpt:gpt-4o
+  --baseline  <baseline>  \   # standard | zerocot | zerocot_single | rot | tot | bot | got | fot
+  --benchmark <benchmark> \   # gameof24 | mgsm | bigbenchhard | sonnetwriting | checkmate | cruxeval | programmingpuzzles | ...
+  [--num_runs N]              # number of independent runs (default: 1)
 ```
 
-### Examples by Prompting Strategy
-
-**Standard — direct baseline**
-```bash
-python main.py --model qwen2.5:32b --baseline standard --benchmark gameof24
-```
-
-**Zero-Shot Chain-of-Thought**
-```bash
-python main.py --model qwen2.5:32b --baseline zerocot --benchmark mgsm
-```
-
-**Tree-of-Thought — breadth-first reasoning search**
-```bash
-python main.py --model qwen2.5:32b --baseline tot --benchmark gameof24 --tot_n_generate 2 --tot_n_evaluate 1 --tot_breadth 2  --tot_max_steps 1
-```
-
-**Graph-of-Thought — non-linear thought graphs**
-```bash
-python main.py --model qwen2.5:32b --baseline got --benchmark gameof24 --got_branches 3 --got_keep 1 --got_refine 0
-```
-
-**Buffer-of-Thought**
-```bash
-python main.py --baseline bot --benchmark gameof24 --model qwen2.5:32b --bot_execute_code --bot_max_repairs 3 --bot_code_timeout 10
-```
-
-**BigBenchHard — 27 task categories**
-```bash
-python main.py --model qwen2.5:32b --baseline zerocot --benchmark bigbenchhard --bigbenchhard_task geometric_shapes
-```
+</details>
 
 <details>
 <summary><strong>All 27 BigBenchHard task options</strong></summary>
