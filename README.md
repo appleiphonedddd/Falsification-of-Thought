@@ -1,61 +1,70 @@
 <div align="center">
 
-# 🧠 Prompt-based Reasoning
+# 🧠 Falsification-of-Thought (FoT)
+
+**Falsification-of-Thought for Large Language Model Reasoning via Metamorphic Testing**
 
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![CUDA](https://img.shields.io/badge/CUDA-12.x-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
+[![CUDA](https://img.shields.io/badge/CUDA-12.8-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![Ollama](https://img.shields.io/badge/Local%20LLM-Ollama-FF6B35)](https://ollama.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-
-**_Does the way you prompt an LLM fundamentally change how well it reasons?_**
-
-A unified framework for benchmarking **7 prompting strategies** across **5+ LLM providers** and **5 reasoning benchmarks** — reproducible, extensible, and research-ready.
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 
 </div>
 
 ---
 
-## 🤔 Why This Matters
+## Overview
 
-Modern LLMs are powerful — but their reasoning quality is highly sensitive to *how you ask*.
-
-> **Standard prompt:** "What is 4 × 6 + 11 − 8?"
-> **CoT prompt:** "Think step by step. What is 4 × 6 + 11 − 8?"
->
-> Same model. Same weights. Dramatically different reasoning quality.
-
-The gap widens on harder tasks — multi-step math, logical deduction, creative generation. This project lets you **measure that gap systematically**.
+This repository contains the implementation of **Falsification-of-Thought (FoT)**, an inference-time reasoning framework that searches for counter-evidence against candidate answers through executable falsification and metamorphic testing, followed by witness-guided repair without additional model training.
 
 ---
 
-## 📋 Prerequisites
+## Methodology
 
-| Requirement | Minimum Spec |
+FoT consists of three core operators:
+
+| Operator | Description |
 |---|---|
-| OS | Ubuntu 24.04.04 LTS |
-| GPU | NVIDIA A40 * 2 (CUDA 13.x) |
-| Python | 3.11 via Conda |
-| Docker | Required for local Ollama inference |
+| **SOLVE** | Generates an initial candidate answer. |
+| **FALSIFY** | Searches for counter-evidence using executable checkers or metamorphic relations. |
+| **REPAIR** | Revises the candidate based on the observed witness and witness history. |
+
+FoT operates under two falsification regimes:
+
+- **Executable Falsification:** Uses task-specific checkers to identify concrete failures in candidate answers.
+- **Metamorphic Falsification:** Independently solves transformed problem instances and identifies inconsistencies through predefined metamorphic relations and orbit-majority agreement.
+
+The process iterates until no falsifying witness is found or the inference budget is exhausted.
+
+Surviving falsification does not constitute a proof of correctness.
 
 ---
 
-## 🗂️ Prompting Strategies
+## 📋 Experimental Environment
 
-| # | Baseline | Key Idea | Reference |
-|---|---|---|---|
-| 1 | **Standard** | Direct question → answer | [Brown et al., NeurIPS 2020](https://papers.nips.cc/paper_files/paper/2020/file/1457c0d6bfcb4967418bfb8ac142f64a-Paper.pdf) |
-| 2 | **Zero-Shot CoT** | "Let's think step by step" | [Kojima et al., NeurIPS 2022](https://openreview.net/pdf?id=e2TBb5y0yFf) |
-| 3 | **Tree-of-Thought (ToT)** | Explore & evaluate multiple reasoning paths | [Yao et al., NeurIPS 2023](https://openreview.net/pdf?id=5Xc1ecxO1h) |
-| 4 | **Graph-of-Thought (GoT)** | Non-linear thought graphs with merging | [Besta et al., AAAI 2024](https://ojs.aaai.org/index.php/AAAI/article/view/29720) |
-| 5 | **Buffer-of-Thought (BoT)** | Retrieve & reuse thought templates | [Yang et al., NeurIPS 2024](https://openreview.net/pdf?id=ANO1i9JPtb) |
-| 6 | **Reversal-of-Thought (RoT)** | Preference-guided reverse reasoning warm-up | [Yuan et al., ACL 2025](https://aclanthology.org/2025.acl-long.955.pdf) |
-| 7 | **Falsification-of-Thought (FoT)** | Solve → Falsify → Repair: the model is refuted by its own outputs (an executable checker or an orbit of metamorphic variants), never by self-assessment | **Ours** |
+| Component | Specification |
+|---|---|
+| OS | Ubuntu 24.04 |
+| GPU | NVIDIA L40S × 2 |
+| CUDA | 12.8 |
+| Python | 3.11.14 |
+| LLM Serving | Ollama |
+| Quantization | Q4_K_M |
+
+The above specifications represent the experimental environment used in the paper rather than minimum hardware requirements.
 
 ---
 
-## 🏗️ Architecture
+## 🗂️ Baseline Methods
 
-![Logo](./img/architecture.png)
+| Baseline | Key Idea | Reference |
+|---|---|---|
+| **Standard** | Direct question answering | [Brown et al., NeurIPS 2020](https://papers.nips.cc/paper_files/paper/2020/file/1457c0d6bfcb4967418bfb8ac142f64a-Paper.pdf) |
+| **Zero-Shot CoT** | Step-by-step reasoning | [Kojima et al., NeurIPS 2022](https://openreview.net/pdf?id=e2TBb5y0yFf) |
+| **Tree-of-Thought (ToT)** | Exploration and evaluation of multiple reasoning paths | [Yao et al., NeurIPS 2023](https://openreview.net/pdf?id=5Xc1ecxO1h) |
+| **Graph-of-Thought (GoT)** | Graph-structured reasoning and aggregation | [Besta et al., AAAI 2024](https://ojs.aaai.org/index.php/AAAI/article/view/29720) |
+| **Buffer-of-Thought (BoT)** | Retrieval and reuse of thought templates | [Yang et al., NeurIPS 2024](https://openreview.net/pdf?id=ANO1i9JPtb) |
+| **Reversal-of-Thought (RoT)** | Preference-guided reverse reasoning | [Yuan et al., ACL 2025](https://aclanthology.org/2025.acl-long.955.pdf) |
 
 ---
 
@@ -64,74 +73,163 @@ The gap widens on harder tasks — multi-step math, logical deduction, creative 
 ### Step 1 — Create Environment
 
 ```bash
+# Clone the repository
+git clone https://github.com/appleiphonedddd/Prompt-based-Reasoning.git
+
+# Enter the repository
+cd Prompt-based-Reasoning
+
+# Create and activate the Conda environment
 conda env create -f env.yaml
 conda activate Prompt
 ```
 
-### Step 2a — Local Model (No API Key Needed)
+### Step 2a — Local Model
 
 ```bash
-# First-time GPU + Ollama setup
-./setup_ollama_gpu.sh
+# First-time GPU and Ollama setup
+bash setup_ollama_gpu.sh
 
-# Pull a model
-docker exec -it ollama ollama run qwen2.5:32b
+# Download the model
+docker exec -it ollama ollama pull qwen2.5:32b
 
-# Remove a model
-docker exec -it ollama ollama rm qwen2.5:32b
-
-# Run your first evaluation
+# Configure the local API
 export API_KEY="ollama"
-python main.py --model qwen2.5:32b --baseline zerocot --benchmark gameof24
+
+# Run FoT evaluation
+python main.py --model qwen2.5:32b --baseline fot --benchmark gameof24
 ```
 
 ### Step 2b — Cloud Model
 
 ```bash
+# Configure the API key
 export API_KEY="your_key_here"
-python main.py --model gpt:gpt-4o-mini --baseline zerocot --benchmark mgsm
+
+# Run FoT evaluation
+python main.py --model gpt:gpt-4o-mini --baseline fot --benchmark mgsm
 ```
 
 ---
 
 ## 🧪 Reproduce the Experiments
 
-Every experiment is scripted under [`eval/`](eval/). Each script `cd`s to the repo root by itself and runs one prompting strategy across the benchmark suite, so you only need to run it:
+Evaluation scripts for FoT, baseline methods, ablation studies, and RAG experiments are provided under [`eval/`](eval/).
+
+### Evaluated Language Models
+
+| Model | Model Identifier |
+|---|---|
+| Qwen2.5-32B-Instruct | `qwen2.5:32b` |
+| Granite4.1-30B-Instruct | `granite4.1:30b` |
+| Gemma3-27B-Instruct | `gemma3:27b` |
+
+### Reasoning Benchmarks
+
+| Category | Benchmark |
+|---|---|
+| Mathematical Reasoning | Game of 24 |
+| Mathematical Reasoning | MGSM |
+| Mathematical Reasoning | Multi-Step Arithmetic |
+| Spatial Reasoning | Geometric Shapes |
+| Code Reasoning | CRUXEval |
+| Code Reasoning | Python Puzzles |
+| Semantic Commonsense | Penguins in a Table |
+| Semantic Commonsense | Word Sorting |
+| Semantic Commonsense | Date Understanding |
+| Semantic Commonsense | Sonnet Writing |
+| Semantic Commonsense | Checkmate-in-One |
+
+### Main Experiments
+
+Run the configurations provided in the FoT evaluation script:
 
 ```bash
-./eval/eval_standard.sh
+bash eval/eval_fot.sh
 ```
 
-| Script | What it runs |
+| Script | Method |
 |---|---|
 | [`eval/eval_standard.sh`](eval/eval_standard.sh) | Standard prompting |
-| [`eval/eval_cot.sh`](eval/eval_cot.sh) | Zero-Shot CoT |
+| [`eval/eval_cot.sh`](eval/eval_cot.sh) | Zero-Shot Chain-of-Thought |
 | [`eval/eval_tot.sh`](eval/eval_tot.sh) | Tree-of-Thought |
 | [`eval/eval_got.sh`](eval/eval_got.sh) | Graph-of-Thought |
 | [`eval/eval_bot.sh`](eval/eval_bot.sh) | Buffer-of-Thought |
 | [`eval/eval_rot.sh`](eval/eval_rot.sh) | Reversal-of-Thought |
 | [`eval/eval_fot.sh`](eval/eval_fot.sh) | Falsification-of-Thought |
-| [`eval/eval_ablation_Witness_History.sh`](eval/eval_ablation_Witness_History.sh) | FoT ablation: Repair without witness history |
-| [`eval/eval_ablation_Majority_Orbit.sh`](eval/eval_ablation_Majority_Orbit.sh) | FoT ablation: orbit-majority rule |
-| [`eval/eval_rag.sh`](eval/eval_rag.sh) | Knowledge-intensive QA: retrieval strategy × CoT/FoT (`RAG/eval.py`) |
 
-Results land in `results/` (`RAG/results/` for the RAG sweep). To change the model or a hyperparameter, edit the corresponding line in the script.
+### Ablation Studies
+
+| Script | Description |
+|---|---|
+| [`eval/eval_ablation_Witness_History.sh`](eval/eval_ablation_Witness_History.sh) | FoT without witness history |
+| [`eval/eval_ablation_Majority_Orbit.sh`](eval/eval_ablation_Majority_Orbit.sh) | FoT without the orbit-majority condition |
+
+### Knowledge-Intensive QA
+
+| Script | Description |
+|---|---|
+| [`eval/eval_rag.sh`](eval/eval_rag.sh) | Evaluation of CoT and FoT under different retrieval strategies |
+
+The RAG experiments include No Retrieval, Single-round Retrieval, and IRCoT across HotpotQA, MuSiQue, 2WikiMQA, IIRC, and StrategyQA.
+
+Evaluation results are saved in `results/`, while RAG evaluation results are saved in `RAG/results/`.
+
+Model configurations and hyperparameters can be adjusted within the corresponding evaluation scripts.
+
+### FoT Hyperparameters
+
+| Parameter | Argument | Default |
+|---|---|---|
+| Falsify–Repair Budget | `--fot_budget` | 3 |
+| Number of Probes | `--fot_probes` | 3 |
+| Refutation Threshold | `--fot_tau` | 2 |
+| Solve Temperature | `--fot_solve_temp` | 0.0 |
+| Falsify Temperature | `--fot_falsify_temp` | 0.7 |
+| Repair Temperature | `--fot_repair_temp` | 0.0 |
 
 <details>
-<summary><strong>Running a single configuration by hand</strong></summary>
+<summary><strong>Running a Single Configuration</strong></summary>
 
 ```bash
 python main.py \
-  --model     <model>     \   # e.g. qwen2.5:32b, gpt:gpt-4o
-  --baseline  <baseline>  \   # standard | zerocot | zerocot_single | rot | tot | bot | got | fot
-  --benchmark <benchmark> \   # gameof24 | mgsm | bigbenchhard | sonnetwriting | checkmate | cruxeval | programmingpuzzles | ...
-  [--num_runs N]              # number of independent runs (default: 1)
+    --model qwen2.5:32b \
+    --baseline fot \
+    --benchmark mgsm \
+    --num_runs 1
+```
+
+Available reasoning methods:
+
+- `standard`
+- `zerocot`
+- `zerocot_single`
+- `tot`
+- `got`
+- `bot`
+- `rot`
+- `fot`
+
+For BigBenchHard tasks, specify the corresponding subtask:
+
+```bash
+python main.py \
+    --model qwen2.5:32b \
+    --baseline fot \
+    --benchmark bigbenchhard \
+    --bigbenchhard_task geometric_shapes
+```
+
+For additional arguments:
+
+```bash
+python main.py --help
 ```
 
 </details>
 
 <details>
-<summary><strong>All 27 BigBenchHard task options</strong></summary>
+<summary><strong>All 27 BigBenchHard Task Options</strong></summary>
 
 | Category | `--bigbenchhard_task` |
 |---|---|
@@ -144,11 +242,42 @@ python main.py \
 
 ---
 
+## 📁 Repository Structure
+
+```text
+Prompt-based-Reasoning/
+├── baseline/
+│   ├── FoT/
+│   │   ├── fot.py          # Core FoT implementation
+│   │   ├── checkers.py     # Executable falsification
+│   │   └── relations.py    # Metamorphic relations
+│   ├── CoT/
+│   ├── ToT/
+│   ├── GoT/
+│   ├── BoT/
+│   ├── RoT/
+│   └── Standard/
+├── benchmark/              # Reasoning benchmarks
+├── models/                 # LLM interfaces
+├── eval/                   # Evaluation and ablation scripts
+├── RAG/                    # Knowledge-intensive QA experiments
+├── casestudy/              # Case studies
+├── tests/                  # Test cases
+├── utils/                  # Evaluation utilities
+├── main.py                 # Main evaluation entry point
+├── config.yaml             # Model configuration
+├── env.yaml                # Conda environment
+└── LICENSE
+```
+
+---
+
 ## 🔧 Extending the Framework
 
-The framework is built on a **Registry Pattern** — adding new components takes 2 steps each.
+The framework uses a **Registry Pattern** to support additional language models, reasoning methods, and benchmarks.
 
-### Add a New Model
+<details>
+<summary><strong>Add a New Model</strong></summary>
 
 ```python
 # 1. Create models/my_model.py
@@ -156,14 +285,21 @@ from models.base import BaseLLM, LLMResponse
 
 class MyModelClient(BaseLLM):
     def generate(self, prompt: str, temperature: float = 0) -> LLMResponse:
-        return LLMResponse(content="...", model_name=self.model,
-                           input_tokens=0, output_tokens=0)
+        return LLMResponse(
+            content="...",
+            model_name=self.model,
+            input_tokens=0,
+            output_tokens=0
+        )
 
-# 2. Register in main.py
+# 2. Register the model in main.py
 MODEL_REGISTRY["mymodel"] = MyModelClient
 ```
 
-### Add a New Baseline
+</details>
+
+<details>
+<summary><strong>Add a New Baseline</strong></summary>
 
 ```python
 # 1. Create baseline/MyMethod/my_method.py
@@ -171,13 +307,22 @@ from baseline.basebaseline import BaseBaseline, BaselineResponse
 
 class MyMethodBaseline(BaseBaseline):
     def run(self, question: str, **kwargs) -> BaselineResponse:
-        return self.create_response(final_answer="...", reasoning_trace="...")
+        return self.create_response(
+            final_answer="...",
+            reasoning_trace="..."
+        )
 
-# 2. Register in main.py
-BASELINE_REGISTRY["mymethod"] = (MyMethodBaseline, lambda a: dict(...))
+# 2. Register the baseline in main.py
+BASELINE_REGISTRY["mymethod"] = (
+    MyMethodBaseline,
+    lambda a: {}
+)
 ```
 
-### Add a New Benchmark
+</details>
+
+<details>
+<summary><strong>Add a New Benchmark</strong></summary>
 
 ```python
 # 1. Create benchmark/MyBench/mybench.py
@@ -185,22 +330,32 @@ from benchmark.datasetbase import DatasetBase
 
 class MyBenchmark(DatasetBase):
     def load_dataset(self): ...
+
     def get_problem(self, index): ...
+
     def evaluate_answer(self, prediction, ground_truth): ...
 
-# 2. Register in benchmark/__init__.py
-DATASET_REGISTRY["mybench"] = (MyBenchmark, lambda _: {})
+# 2. Register the benchmark in benchmark/__init__.py
+DATASET_REGISTRY["mybench"] = (
+    MyBenchmark,
+    lambda _: {}
+)
 ```
+
+</details>
 
 ---
 
-## 🛑 U.S. Export Control & Sanctions Compliance
+## Citation
 
-By downloading, installing, copying, accessing, or using this repository (including but not limited to the source code, frameworks, documentation, and prompt benchmarking assets), you agree to comply with all applicable export control and economic sanctions laws.
+**Falsification-of-Thought for Large Language Model Reasoning via Metamorphic Testing**
 
-### Restricted Usage & Prohibitions
-* **Prohibited Entities:** This software is strictly prohibited from being used, directly or indirectly, by any entity or individual listed on any United States Government restricted lists, including but not limited to the **OFAC Specially Designated Nationals (SDN) List** and the **Bureau of Industry and Security (BIS) Entity List**.
-* **Prohibited Destinations:** This repository shall not be exported, re-exported, transferred, or accessed within any U.S.-embargoed or sanctioned countries or territories (including Russia, Belarus, Iran, North Korea, Cuba, Syria, and the Crimea, Donetsk, and Luhansk regions of Ukraine).
-* **Military & Defense Restrictions:** This software shall not be utilized for military purposes, defense applications, or any activity that contributes to the modernization of foreign military forces or intelligence systems subject to global trade restrictions.
+Submitted to [Information and Software Technology (IST)](https://www.sciencedirect.com/journal/information-and-software-technology).
 
-*Failure to comply with these terms constitutes a material violation of the repository's terms of use, and any license granted herein shall be automatically terminated and revoked void ab initio.*
+BibTeX citation will be available upon publication.
+
+---
+
+## License
+
+See [LICENSE](LICENSE) for licensing information.

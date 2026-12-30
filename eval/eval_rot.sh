@@ -6,8 +6,20 @@ python main.py --model qwen2.5:32b --baseline rot --benchmark gameof24
 
 python main.py --model qwen2.5:32b --baseline rot --benchmark mgsm
 
-python main.py --model qwen2.5:32b --baseline rot --benchmark bigbenchhard --bigbenchhard_task geometric_shapes
 python main.py --model qwen2.5:32b --baseline rot --benchmark bigbenchhard --bigbenchhard_task multistep_arithmetic_two
 
+python main.py --model qwen2.5:32b --baseline rot --benchmark bigbenchhard --bigbenchhard_task geometric_shapes
+
 python main.py --model qwen2.5:32b --baseline rot --benchmark cruxeval
+
 python main.py --model qwen2.5:32b --baseline rot --benchmark programmingpuzzles
+
+python main.py --model qwen2.5:32b --baseline rot --benchmark bigbenchhard --bigbenchhard_task penguins_in_a_table
+
+python main.py --model qwen2.5:32b --baseline rot --benchmark bigbenchhard --bigbenchhard_task word_sorting
+
+python main.py --model qwen2.5:32b --baseline rot --benchmark bigbenchhard --bigbenchhard_task date_understanding
+
+python main.py --model qwen2.5:32b --baseline rot --benchmark sonnetwriting
+
+python main.py --model qwen2.5:32b --baseline rot --benchmark checkmate
